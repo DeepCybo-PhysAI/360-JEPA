@@ -5,16 +5,16 @@ video{aspect-ratio:1560/900}
 
 /* Compact research resource buttons, matching the reference page proportions. */
 .hero .links{gap:12px;flex-wrap:wrap;margin:26px 0 12px}
-.hero .links a{gap:7px;min-height:42px;padding:8px 17px 7px;border-radius:30px;background:#23263b;font-size:16px;line-height:24px;font-weight:500;box-shadow:0 1px 1px #0000001f,0 1px 1px #0000003d;transition:transform .2s,background-color .2s,box-shadow .2s}
+.hero .links :is(a,button){gap:7px;min-height:42px;padding:8px 17px 7px;border-radius:30px;background:#23263b;font-size:16px;line-height:24px;font-weight:500;box-shadow:0 1px 1px #0000001f,0 1px 1px #0000003d;transition:transform .2s,background-color .2s,box-shadow .2s}
 .hero .links svg{width:24px;height:24px;flex:none}
-.hero .links a:hover{background:#34384f;transform:translateY(-2px);box-shadow:0 3px 7px #23263b26;text-decoration:none}
-.hero .links a:active{transform:translateY(0)}
+.hero .links :is(a,button):hover{background:#34384f;transform:translateY(-2px);box-shadow:0 3px 7px #23263b26;text-decoration:none}
+.hero .links :is(a,button):active{transform:translateY(0)}
 .tldr{max-width:820px;margin:18px auto 10px;scroll-margin-top:35px;color:#50565e;font-size:16px;line-height:1.85;text-align:center}
 .tldr p{margin:0}.tldr strong{font-weight:750;color:#25292d}.tldr p>strong:first-child{margin-right:7px}.tldr:focus-visible{outline:2px solid #0055aa;outline-offset:8px;border-radius:4px}
 @media(max-width:650px){.hero .links{gap:9px;margin-top:23px}.hero .links a{padding:8px 14px 7px;font-size:15px;gap:6px}.hero .links svg{width:22px;height:22px}.tldr{font-size:14px;line-height:1.8;margin-top:15px}}
-@media(prefers-reduced-motion:reduce){.hero .links a{transition:none}.hero .links a:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.hero .links :is(a,button){transition:none}.hero .links :is(a,button):hover{transform:none}}
 
-.hero .links .resource-placeholder{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 17px 7px;border:0;border-radius:30px;background:#23263b;color:#fff;font-family:inherit;font-size:16px;line-height:24px;font-weight:500;box-shadow:0 1px 1px #0000001f,0 1px 1px #0000003d;opacity:1;cursor:default}.hero .links .resource-placeholder svg{width:24px;height:24px;flex:none}@media(max-width:650px){.hero .links .resource-placeholder{padding:8px 14px 7px;font-size:15px;gap:6px}.hero .links .resource-placeholder svg{width:22px;height:22px}}
+.hero .links .resource-placeholder{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 17px 7px;border:0;border-radius:30px;background:#23263b;color:#fff;font-family:inherit;font-size:16px;line-height:24px;font-weight:500;box-shadow:0 1px 1px #0000001f,0 1px 1px #0000003d;opacity:1;cursor:pointer}.hero .links .resource-placeholder svg{width:24px;height:24px;flex:none}@media(max-width:650px){.hero .links .resource-placeholder{padding:8px 14px 7px;font-size:15px;gap:6px}.hero .links .resource-placeholder svg{width:22px;height:22px}}
 
 /* Give resource actions more presence beneath the project wordmark. */
 .hero .links{gap:14px;margin-top:28px}
