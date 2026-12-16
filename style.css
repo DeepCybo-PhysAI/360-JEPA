@@ -93,3 +93,12 @@ figcaption{font-size:16px;line-height:1.65;color:#374151;padding-top:12px}.outco
 .vertical-wipe input{z-index:2;opacity:0;cursor:ew-resize;touch-action:pan-y;user-select:none}
 .vertical-wipe:focus-within{outline:3px solid #0055aa;outline-offset:3px}
 @media(max-width:450px){.view-controls label{display:grid;gap:2px}}
+
+@media(max-width:650px){
+  .hero .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px;margin-inline:auto}
+  .hero .links :is(a,button.resource-placeholder){padding-inline:5px;white-space:nowrap}
+}
+@media(max-width:360px){
+  .hero .links :is(a,button.resource-placeholder){font-size:14px;gap:4px}
+  .hero .links :is(a,button.resource-placeholder) svg{width:20px;height:20px}
+}
