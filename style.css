@@ -102,3 +102,6 @@ figcaption{font-size:16px;line-height:1.65;color:#374151;padding-top:12px}.outco
   .hero .links :is(a,button.resource-placeholder){font-size:14px;gap:4px}
   .hero .links :is(a,button.resource-placeholder) svg{width:20px;height:20px}
 }
+@media(min-width:651px){
+  .hero .links :is(a,button.resource-placeholder){width:132px;padding-inline:12px}
+}
