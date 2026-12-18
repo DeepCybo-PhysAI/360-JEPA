@@ -96,6 +96,8 @@ main{width:min(1440px,calc(100% - 48px))}
 @media(max-width:650px){.institution-logos{gap:12px;margin:18px auto}.institution-logos>div{gap:10px 15px}.institution-logos img{height:27px}}
 
 @media(max-width:800px){
-  .institution-logos>div{flex-wrap:nowrap;column-gap:3vw}
+  .institution-logos>div{flex-wrap:nowrap;column-gap:2.5vw}
   .institution-logos img{height:min(36px,4.25vw)}
 }
+
+.institution-logos>div:first-child img:first-child{margin-right:max(-8px,-1vw)}
