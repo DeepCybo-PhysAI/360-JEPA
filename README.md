@@ -37,12 +37,19 @@
 </p>
 
 <p align="center">
+  <strong>Contents</strong><br>
   <a href="#overview">Overview</a> ·
   <a href="#method">Method</a> ·
   <a href="#results">Results</a> ·
   <a href="#360repbench">360RepBench</a> ·
   <a href="#citation">Citation</a> ·
-  <a href="#code">Code</a>
+  <a href="#code">Code</a><br>
+  <a href="#installation"><strong>Installation</strong></a> ·
+  <a href="#encoder-checkpoints">Checkpoints</a> ·
+  <a href="#extract-features">Feature Extraction</a> ·
+  <a href="#adapt-on-panoramas">Training</a> ·
+  <a href="#frozen-evaluation">Evaluation</a> ·
+  <a href="#license">License</a>
 </p>
 
 ---
@@ -140,7 +147,9 @@ Each file contains a ViT-L/16 student encoder after one pass over 85k panoramas.
 
 The MTPano variant starts from [MTPano-140k](https://huggingface.co/jdzhang0929/MTPano) and uses an encoder learning rate of 2e-6 during adaptation. It shares the DINOv3-L inference architecture.
 
-## Environment
+<a id="environment"></a>
+
+## Installation
 
 Run from the repository root. The reference environment uses Linux, Python 3.10, PyTorch 2.7.1 and CUDA 12.8. Adaptation and evaluation use CUDA with BF16. The geometry checks run on CPU.
 
