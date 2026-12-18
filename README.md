@@ -41,19 +41,19 @@
   <a href="#method">Method</a> ·
   <a href="#results">Results</a> ·
   <a href="#360repbench">360RepBench</a> ·
-  <a href="#citation">Citation</a>
+  <a href="#citation">Citation</a> ·
+  <a href="#code">Code</a>
 </p>
 
 ---
 
 ## 🔥 News
 
+- **2026-12-18** · Released the [training code](#adapt-on-panoramas), [encoder checkpoints](#encoder-checkpoints) and [360RepBench evaluation code](#run-360repbench).
 - **2026-12-18** · We added the [method](#method) and [benchmark results](#results) to this repository.
 - **2026-12-16** · Find 360°-JEPA on [Hugging Face Papers](https://huggingface.co/papers/2612.22573).
 - **2026-12-14** · We submitted [360°-JEPA](https://arxiv.org/abs/2612.22573) to arXiv.
 - **2026-12-11** · We launched the [project page](https://deepcybo-physai.github.io/360-JEPA/) with an [interactive 360° explorer](https://deepcybo-physai.github.io/360-JEPA/#explorer).
-
-**Coming soon** · Training and evaluation code.
 
 ## Overview
 
@@ -111,6 +111,137 @@ With one pass over 85K unlabeled panoramas, **360°-JEPA-P** improves rotated se
   url     = {https://arxiv.org/abs/2612.22573}
 }
 ```
+
+---
+
+## Code
+
+[Model weights](https://huggingface.co/Sofilyzia/360-JEPA) · [PanoEnhance-10K](https://huggingface.co/datasets/Sofilyzia/PanoEnhance-10K)
+
+Learn dense panorama features by predicting how the same physical directions appear under a change of orientation. A masked student sees a rotated 256 × 512 equirectangular panorama. An EMA teacher sees the upright panorama at 384 × 768. The predictor supervises both hidden and visible patches, with periodic longitude interpolation and spherical area weighting.
+
+This repository contains the ViT-L/16 adaptation recipes, dense feature extraction, the [85k training inventory](datasets/README.md) and [14 frozen 360RepBench tracks](repbench/README.md).
+
+| Recipe | Student initialization | Target |
+|---|---|---|
+| [DINOv3-C](configs/dino_c.yaml) | DINOv3-L | Normalized continuous features, L1 |
+| [DINOv3-P](configs/dino_p.yaml) | DINOv3-L | Centered patch distributions, cross-entropy |
+| [V-JEPA-C](configs/vjepa_c.yaml) | V-JEPA 2.1-L | Normalized continuous features, L1 |
+
+## Encoder checkpoints
+
+Each file contains a ViT-L/16 student encoder after one pass over 85k panoramas. Download the [encoder weights](https://huggingface.co/Sofilyzia/360-JEPA/tree/main) into `weights/`. Inference with `--checkpoint` requires no separate backbone download.
+
+| Model | Initialization | File | Inference config |
+|---|---|---|---|
+| 360-JEPA-P | DINOv3-L | `360-jepa-p-dinov3-l.pth` | `configs/dino_p.yaml` |
+| 360-JEPA-C | DINOv3-L | `360-jepa-c-dinov3-l.pth` | `configs/dino_c.yaml` |
+| 360-JEPA-C | MTPano-140k | `360-jepa-c-mtpano-140k.pth` | `configs/dino_c.yaml` |
+
+The MTPano variant starts from [MTPano-140k](https://huggingface.co/jdzhang0929/MTPano) and uses an encoder learning rate of 2e-6 during adaptation. It shares the DINOv3-L inference architecture.
+
+## Environment
+
+Run from the repository root. The reference environment uses Linux, Python 3.10, PyTorch 2.7.1 and CUDA 12.8. Adaptation and evaluation use CUDA with BF16. The geometry checks run on CPU.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest test_geometry test_release
+```
+
+For training or a V-JEPA encoder, install the official V-JEPA source at the tested revision.
+
+```bash
+git clone https://github.com/facebookresearch/vjepa2.git external/vjepa2
+git -C external/vjepa2 checkout 204698b45b3712590f06245fbfba32d3be539812
+export PYTHONPATH="$PWD/external/vjepa2:${PYTHONPATH:-}"
+```
+
+Obtain the weights from the original providers under their terms. Configure the paths in the selected YAML relative to the working directory.
+
+- [DINOv3-L/16](https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m) goes in `weights/dinov3-vitl16-pretrain-lvd1689m/` in Transformers format. Include the configuration and model tensors.
+- [V-JEPA 2.1-L](https://github.com/facebookresearch/vjepa2) goes in `weights/vjepa2_1_vitl_dist_vitG_384.pt`. All three training recipes initialize the compatible predictor tensors from this file. Incompatible distillation output projections are initialized for 1,024 channels.
+
+## Extract features
+
+Try an original backbone by omitting `--checkpoint`. For an adapted encoder, supply the matching YAML and the exported student weights.
+
+```bash
+python extract.py --config configs/dino_c.yaml --image data/example.jpg --output outputs/original.pt
+python extract.py --config configs/dino_c.yaml --checkpoint weights/360-jepa-c-dinov3-l.pth \
+    --image data/example.jpg --output outputs/adapted.pt
+```
+
+The output is a float32 tensor of shape `[16, 32, 1024]` in row-major ERP order. Only patch tokens are saved. Load it with `torch.load("outputs/adapted.pt", weights_only=True)`.
+
+## Adapt on panoramas
+
+Follow [data preparation](datasets/README.md) to assemble the four source datasets locally. The repository includes the ordered inventory with per-image hashes.
+
+```bash
+python datasets/prepare_85k.py --data-root data/raw --output data/train85k.txt
+torchrun --standalone --nproc-per-node=4 train.py \
+    --config configs/dino_c.yaml --manifest data/train85k.txt --output outputs/dino_c
+```
+
+For 360-JEPA-P, use `configs/dino_p.yaml` and `outputs/dino_p`. For custom data, provide a UTF-8 manifest with one 2:1 RGB panorama path per line, relative to the manifest. Use at least 32 images and exclude held-out scenes. The paper uses 2,656 updates and 84,992 image presentations.
+
+Use 1, 2, 4 or 8 GPUs on one node. Each update covers eight microbatches of four images. The probability recipe updates its prototype center once per synchronized microbatch, so use four GPUs for the original DINOv3-P schedule. For a same-frame control, copy the YAML and set `target_frame: same`. The teacher then receives the student's rotation at the higher resolution.
+
+The mask covers one 8 × 8 rectangle per quadrant. Each output ray u samples the teacher at R u. The hidden and visible losses use independent area normalizers over groups of eight panoramas. The default visible coefficient is 0.5.
+
+The output directory contains `settings.json`, `loss.jsonl`, `progress.json` and the final `encoder.pt`. A recovery checkpoint is written every 625 non-final updates. Repeat the command with the same configuration, manifest, GPU count and output directory to resume. Give each independent run its own directory.
+
+## Frozen evaluation
+
+Provide the Stanford2D3D panorama release with its original area directories, RGB, depth and semantic labels. The evaluator uses the SphereUFormer split files and EquiSSL's rank-6 label grid and depth metrics. The EquiSSL evaluation subset is bundled. Install SphereUFormer separately.
+
+```bash
+python -m pip install -r requirements-eval.txt
+git clone https://github.com/yanivbenny/sphere_uformer.git external/sphere_uformer
+git -C external/sphere_uformer checkout 7830e73312701b7716a3744830c4e26c56e2b38c
+export SPHERE_UFORMER_SRC="$PWD/external/sphere_uformer/src"
+python evaluate.py --config configs/dino_c.yaml --checkpoint weights/360-jepa-c-dinov3-l.pth \
+    --data data/stanford --task depth --output outputs/dino_c/eval
+python evaluate.py --config configs/dino_c.yaml --checkpoint weights/360-jepa-c-dinov3-l.pth \
+    --data data/stanford --task segmentation --rotate --output outputs/dino_c/eval
+```
+
+### Run 360RepBench
+
+By default, `--task all` runs 13 tracks. Add both local [pose data paths](datasets/README.md#omniegopose-v5-indoor) for all 14. The repository includes the pose code only.
+
+For the periodic detector, build Detectron2 with a CUDA toolkit matching PyTorch. Use the [COCO ViTDet-L Mask R-CNN checkpoint](https://dl.fbaipublicfiles.com/detectron2/ViTDet/COCO/mask_rcnn_vitdet_l/f325599698/model_final_6146ed.pkl) at `weights/model_final_6146ed.pkl`.
+
+```bash
+git clone https://github.com/facebookresearch/detectron2.git external/detectron2
+git -C external/detectron2 checkout 247691a1c292654867deb35cabb27f18d75a1363
+python -m pip install --no-build-isolation -e external/detectron2
+g++ -std=c++17 -shared -O3 -fPIC repbench/nms.cpp -o repbench/nms.so
+```
+
+Keep the environment variables from the preceding section. Prepare [Stanford2D3D and PanoEnhance-10K](datasets/README.md) and select one of the three encoder checkpoints above.
+
+```bash
+python datasets/prepare_eval.py --data data/stanford --labels data/stanford/semantic_labels.json
+python datasets/prepare_eval.py --task weather --data data/panoenhance
+python evaluate.py --config configs/dino_p.yaml --checkpoint weights/360-jepa-p-dinov3-l.pth \
+    --data data/stanford --prepared data/prepared --weather data/panoenhance \
+    --task all --output outputs/dino_p/bench
+```
+
+The [track guide](repbench/README.md) lists individual task commands, training schedules, memory requirements and metric units.
+
+## Dependencies and data
+
+[EquiSSL](https://github.com/Jaywalk18/equissl-release) evaluation code from revision `f194c66e367ba074f86e351e27a59e0e9242c750` is bundled in [third_party/equissl](third_party/equissl) under its [original MIT license](third_party/equissl/LICENSE). The subset includes the Stanford2D3D readers, spherical sampling and depth metrics. V-JEPA, DINOv3, SphereUFormer, Detectron2 and the datasets remain subject to their respective terms.
+
+
+## License
+
+The original code and documentation in this repository are available under the [MIT License](LICENSE). The [encoder weights](https://huggingface.co/Sofilyzia/360-JEPA) and [PanoEnhance-10K](https://huggingface.co/datasets/Sofilyzia/PanoEnhance-10K) have separate terms.
 
 ## ⭐ Star History
 
