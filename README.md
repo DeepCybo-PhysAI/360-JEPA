@@ -266,4 +266,4 @@ The original code and documentation in this repository are available under the [
 
 ## ⭐ Star History
 
-[![GitHub stars over time for DeepCybo-PhysAI/360-JEPA](https://raw.githubusercontent.com/DeepCybo-PhysAI/360-JEPA/star-history/stars.svg)](https://github.com/DeepCybo-PhysAI/360-JEPA/stargazers)
+[![GitHub stars over time for DeepCybo-PhysAI/360-JEPA](https://api.star-history.com/svg?repos=DeepCybo-PhysAI/360-JEPA&type=Date)](https://www.star-history.com/#DeepCybo-PhysAI/360-JEPA&Date)
