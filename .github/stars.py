@@ -15,6 +15,7 @@ def api(path, payload=None, accept="application/vnd.github+json"):
     request = urllib.request.Request(
         f"https://api.github.com/repos/{repo}/{path}".rstrip("/"),
         data=json.dumps(payload).encode() if payload else None,
+        method="PUT" if payload else "GET",
         headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": accept},
     )
     with urllib.request.urlopen(request, timeout=30) as response:
