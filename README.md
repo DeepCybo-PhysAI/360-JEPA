@@ -20,6 +20,7 @@
 <p align="center">
   <a href="https://deepcybo-physai.github.io/360-JEPA/"><img alt="Project page" src="https://img.shields.io/badge/Project-360%C2%B0--JEPA-2563eb?logo=github"></a>
   <a href="https://arxiv.org/abs/2612.22573"><img alt="arXiv 2612.22573" src="https://img.shields.io/badge/arXiv-2612.22573-b31b1b"></a>
+  <a href="https://huggingface.co/Sofilyzia/360-JEPA"><img alt="Hugging Face Models" src="https://img.shields.io/badge/Hugging%20Face-Models-ffce45?logo=huggingface"></a>
   <a href="https://huggingface.co/papers/2612.22573"><img alt="Hugging Face Papers" src="https://img.shields.io/badge/Hugging%20Face-Papers-ffce45?logo=huggingface"></a>
   <a href="https://x.com/Sofilyzia_1/status/2132482939594420612"><img alt="TL;DR on X" src="https://img.shields.io/badge/TL%3BDR-181818?logo=x"></a>
 </p>
@@ -45,7 +46,7 @@
   <a href="#citation">Citation</a> ·
   <a href="#code">Code</a><br>
   <a href="#installation"><strong>Installation</strong></a> ·
-  <a href="#encoder-checkpoints">Checkpoints</a> ·
+  <a href="#checkpoints">Checkpoints</a> ·
   <a href="#extract-features">Feature Extraction</a> ·
   <a href="#adapt-on-panoramas">Training</a> ·
   <a href="#frozen-evaluation">Evaluation</a> ·
@@ -56,7 +57,7 @@
 
 ## 🔥 News
 
-- **2026-12-18** · Released the [training code](#adapt-on-panoramas), [encoder checkpoints](#encoder-checkpoints) and [360RepBench evaluation code](#run-360repbench).
+- **2026-12-18** · Released the [training code](#adapt-on-panoramas), [encoder checkpoints](#checkpoints) and [360RepBench evaluation code](#run-360repbench).
 - **2026-12-18** · We added the [method](#method) and [benchmark results](#results) to this repository.
 - **2026-12-16** · Find 360°-JEPA on [Hugging Face Papers](https://huggingface.co/papers/2612.22573).
 - **2026-12-14** · We submitted [360°-JEPA](https://arxiv.org/abs/2612.22573) to arXiv.
@@ -135,15 +136,17 @@ This repository contains the ViT-L/16 adaptation recipes, dense feature extracti
 | [DINOv3-P](configs/dino_p.yaml) | DINOv3-L | Centered patch distributions, cross-entropy |
 | [V-JEPA-C](configs/vjepa_c.yaml) | V-JEPA 2.1-L | Normalized continuous features, L1 |
 
-## Encoder checkpoints
+<a id="encoder-checkpoints"></a>
 
-Each file contains a ViT-L/16 student encoder after one pass over 85k panoramas. Download the [encoder weights](https://huggingface.co/Sofilyzia/360-JEPA/tree/main) into `weights/`. Inference with `--checkpoint` requires no separate backbone download.
+## Checkpoints
 
-| Model | Initialization | File | Inference config |
+Each file contains a ViT-L/16 student encoder after one pass over 85k panoramas. Click a filename to download the checkpoint from [Hugging Face](https://huggingface.co/Sofilyzia/360-JEPA/tree/main) and save it in `weights/`. Inference with `--checkpoint` requires no separate backbone download.
+
+| Model | Initialization | Download from Hugging Face | Inference config |
 |---|---|---|---|
-| 360-JEPA-P | DINOv3-L | `360-jepa-p-dinov3-l.pth` | `configs/dino_p.yaml` |
-| 360-JEPA-C | DINOv3-L | `360-jepa-c-dinov3-l.pth` | `configs/dino_c.yaml` |
-| 360-JEPA-C | MTPano-140k | `360-jepa-c-mtpano-140k.pth` | `configs/dino_c.yaml` |
+| 360-JEPA-P | DINOv3-L | [`360-jepa-p-dinov3-l.pth`](https://huggingface.co/Sofilyzia/360-JEPA/resolve/main/360-jepa-p-dinov3-l.pth?download=true) | [`configs/dino_p.yaml`](configs/dino_p.yaml) |
+| 360-JEPA-C | DINOv3-L | [`360-jepa-c-dinov3-l.pth`](https://huggingface.co/Sofilyzia/360-JEPA/resolve/main/360-jepa-c-dinov3-l.pth?download=true) | [`configs/dino_c.yaml`](configs/dino_c.yaml) |
+| 360-JEPA-C | MTPano-140k | [`360-jepa-c-mtpano-140k.pth`](https://huggingface.co/Sofilyzia/360-JEPA/resolve/main/360-jepa-c-mtpano-140k.pth?download=true) | [`configs/dino_c.yaml`](configs/dino_c.yaml) |
 
 The MTPano variant starts from [MTPano-140k](https://huggingface.co/jdzhang0929/MTPano) and uses an encoder learning rate of 2e-6 during adaptation. It shares the DINOv3-L inference architecture.
 
