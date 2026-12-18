@@ -28,12 +28,14 @@
 <p align="center">
   <a href="https://deepcybo-physai.github.io/360-JEPA/#semantic"><img src="assets/gallery/semantic.webp" width="154" alt="Semantic segmentation"></a>
   <a href="https://deepcybo-physai.github.io/360-JEPA/#pose"><img src="assets/gallery/pose.webp" width="154" alt="Human pose estimation"></a>
-  <a href="https://deepcybo-physai.github.io/360-JEPA/#depth"><img src="assets/gallery/depth.webp" width="154" alt="Depth estimation"></a>
-  <a href="https://deepcybo-physai.github.io/360-JEPA/#normal"><img src="assets/gallery/normal.webp" width="154" alt="Surface normal estimation"></a><br>
-  <a href="https://deepcybo-physai.github.io/360-JEPA/#mixed_noise"><img src="assets/gallery/mixed_noise.webp" width="154" alt="Denoising"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#detection"><img src="assets/gallery/detection.webp" width="154" alt="Object detection"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#instance"><img src="assets/gallery/instance.webp" width="154" alt="Instance segmentation"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#tilt"><img src="assets/gallery/tilt.webp" width="154" alt="Rotated segmentation"></a>
   <a href="https://deepcybo-physai.github.io/360-JEPA/#rain"><img src="assets/gallery/rain.webp" width="154" alt="Deraining"></a>
   <a href="https://deepcybo-physai.github.io/360-JEPA/#fog"><img src="assets/gallery/fog.webp" width="154" alt="Dehazing"></a>
-  <a href="https://deepcybo-physai.github.io/360-JEPA/#tilt"><img src="assets/gallery/tilt.webp" width="154" alt="Rotated segmentation"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#mixed_noise"><img src="assets/gallery/mixed_noise.webp" width="154" alt="Denoising"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#depth"><img src="assets/gallery/depth.webp" width="154" alt="Depth estimation"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#normal"><img src="assets/gallery/normal.webp" width="154" alt="Surface normal estimation"></a>
 </p>
 
 <p align="center">
