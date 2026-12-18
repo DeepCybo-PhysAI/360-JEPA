@@ -33,10 +33,14 @@
 
 ---
 
-## News & Roadmap
+## 🔥 News
 
-- [x] Released the [paper](https://arxiv.org/abs/2612.22573) and the [interactive 360° viewer](https://deepcybo-physai.github.io/360-JEPA/#explorer).
-- [ ] Release the training and evaluation code
+- **2026-12-18** · We added the [method](#method) and [benchmark results](#results) to this repository.
+- **2026-12-16** · Find 360°-JEPA on [Hugging Face Papers](https://huggingface.co/papers/2612.22573).
+- **2026-12-14** · We submitted [360°-JEPA](https://arxiv.org/abs/2612.22573) to arXiv.
+- **2026-12-11** · We launched the [project page](https://deepcybo-physai.github.io/360-JEPA/) with an [interactive 360° explorer](https://deepcybo-physai.github.io/360-JEPA/#explorer).
+
+**Coming soon** · Training and evaluation code.
 
 ## Overview
 
@@ -92,3 +96,7 @@ With one pass over 85K unlabeled panoramas, **360°-JEPA-P** improves rotated se
   url     = {https://arxiv.org/abs/2612.22573}
 }
 ```
+
+## ⭐ Star History
+
+[![GitHub stars over time for DeepCybo-PhysAI/360-JEPA](https://api.star-history.com/svg?repos=DeepCybo-PhysAI/360-JEPA&type=Date)](https://www.star-history.com/#DeepCybo-PhysAI/360-JEPA&Date)
