@@ -17,6 +17,10 @@
 </p>
 
 <p align="center">
+  <img src="assets/institutions.png" width="778" alt="DeepCybo, Zhongguancun Academy and Zhongguancun Institute of Artificial Intelligence, Wuhan University, Huazhong University of Science and Technology, Harbin Institute of Technology, Nanjing University, East China Normal University, South China University of Technology">
+</p>
+
+<p align="center">
   <a href="https://deepcybo-physai.github.io/360-JEPA/"><img alt="Project page" src="https://img.shields.io/badge/Project-360%C2%B0--JEPA-2563eb?logo=github"></a>
   <a href="https://arxiv.org/abs/2612.22573"><img alt="arXiv 2612.22573" src="https://img.shields.io/badge/arXiv-2612.22573-b31b1b"></a>
   <a href="https://huggingface.co/papers/2612.22573"><img alt="Hugging Face Papers" src="https://img.shields.io/badge/Hugging%20Face-Papers-ffce45?logo=huggingface"></a>
