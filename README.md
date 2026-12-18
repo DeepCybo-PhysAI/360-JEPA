@@ -57,11 +57,18 @@
 
 ## 🔥 News
 
-- **2026-12-18** · Released the [training code](#adapt-on-panoramas), [encoder checkpoints](#checkpoints) and [360RepBench evaluation code](#run-360repbench).
-- **2026-12-18** · We added the [method](#method) and [benchmark results](#results) to this repository.
-- **2026-12-16** · Find 360°-JEPA on [Hugging Face Papers](https://huggingface.co/papers/2612.22573).
-- **2026-12-14** · We submitted [360°-JEPA](https://arxiv.org/abs/2612.22573) to arXiv.
-- **2026-12-11** · We launched the [project page](https://deepcybo-physai.github.io/360-JEPA/) with an [interactive 360° explorer](https://deepcybo-physai.github.io/360-JEPA/#explorer).
+**December 18, 2026**
+
+- 🚀 **Code release** · [Train an encoder](#adapt-on-panoramas) or [extract dense features](#extract-features) with a pretrained model.
+- 🤗 **Model weights** · Three [ViT-L/16 checkpoints](#checkpoints) are available on [Hugging Face](https://huggingface.co/Sofilyzia/360-JEPA), including the MTPano-140k variant.
+- 🖼️ **PanoEnhance-10K** · [Explore 30,000 paired examples](https://huggingface.co/datasets/Sofilyzia/PanoEnhance-10K) for panoramic deraining, dehazing and denoising.
+- 📊 **360RepBench** · [Run the 14 evaluation tracks](#run-360repbench) or [compare results](#results) for the two prediction objectives.
+
+**December 16, 2026** · 🤗 Read the paper on [Hugging Face Papers](https://huggingface.co/papers/2612.22573).
+
+**December 14, 2026** · 📄 We submitted the [paper to arXiv](https://arxiv.org/abs/2612.22573). See the [short overview on X](https://x.com/Sofilyzia_1/status/2132482939594420612).
+
+**December 11, 2026** · 🌐 The [project page](https://deepcybo-physai.github.io/360-JEPA/) went live. [Rotate a panorama](https://deepcybo-physai.github.io/360-JEPA/#explorer) or [compare predictions across ten tasks](https://deepcybo-physai.github.io/360-JEPA/#tasks).
 
 ## Overview
 
@@ -140,13 +147,13 @@ This repository contains the ViT-L/16 adaptation recipes, dense feature extracti
 
 ## Checkpoints
 
-Each file contains a ViT-L/16 student encoder after one pass over 85k panoramas. Click a filename to download the checkpoint from [Hugging Face](https://huggingface.co/Sofilyzia/360-JEPA/tree/main) and save it in `weights/`. Inference with `--checkpoint` requires no separate backbone download.
+Each file contains a ViT-L/16 student encoder after one pass over 85k panoramas. Select the Hugging Face icon to view a checkpoint. Save the weights in `weights/` for local use. Inference with `--checkpoint` requires no separate backbone download.
 
-| Model | Initialization | Download from Hugging Face | Inference config |
-|---|---|---|---|
-| 360-JEPA-P | DINOv3-L | [`360-jepa-p-dinov3-l.pth`](https://huggingface.co/Sofilyzia/360-JEPA/resolve/main/360-jepa-p-dinov3-l.pth?download=true) | [`configs/dino_p.yaml`](configs/dino_p.yaml) |
-| 360-JEPA-C | DINOv3-L | [`360-jepa-c-dinov3-l.pth`](https://huggingface.co/Sofilyzia/360-JEPA/resolve/main/360-jepa-c-dinov3-l.pth?download=true) | [`configs/dino_c.yaml`](configs/dino_c.yaml) |
-| 360-JEPA-C | MTPano-140k | [`360-jepa-c-mtpano-140k.pth`](https://huggingface.co/Sofilyzia/360-JEPA/resolve/main/360-jepa-c-mtpano-140k.pth?download=true) | [`configs/dino_c.yaml`](configs/dino_c.yaml) |
+| Model | Initialization | Hugging Face | Inference config |
+|---|---|:---:|---|
+| 360-JEPA-P | DINOv3-L | <a href="https://huggingface.co/Sofilyzia/360-JEPA/blob/main/360-jepa-p-dinov3-l.pth"><img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" width="24" alt="Hugging Face" title="View on Hugging Face"></a> | [`configs/dino_p.yaml`](configs/dino_p.yaml) |
+| 360-JEPA-C | DINOv3-L | <a href="https://huggingface.co/Sofilyzia/360-JEPA/blob/main/360-jepa-c-dinov3-l.pth"><img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" width="24" alt="Hugging Face" title="View on Hugging Face"></a> | [`configs/dino_c.yaml`](configs/dino_c.yaml) |
+| 360-JEPA-C | MTPano-140k | <a href="https://huggingface.co/Sofilyzia/360-JEPA/blob/main/360-jepa-c-mtpano-140k.pth"><img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" width="24" alt="Hugging Face" title="View on Hugging Face"></a> | [`configs/dino_c.yaml`](configs/dino_c.yaml) |
 
 The MTPano variant starts from [MTPano-140k](https://huggingface.co/jdzhang0929/MTPano) and uses an encoder learning rate of 2e-6 during adaptation. It shares the DINOv3-L inference architecture.
 
