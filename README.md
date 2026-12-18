@@ -113,19 +113,6 @@ With one pass over 85K unlabeled panoramas, **360°-JEPA-P** improves rotated se
 - [Spherical robustness](https://deepcybo-physai.github.io/360-JEPA/#robustness) · Segmentation under camera rotation
 - [Image restoration](https://deepcybo-physai.github.io/360-JEPA/#restoration) · Deraining, dehazing and denoising
 
-## Citation
-
-```bibtex
-@article{zhang2026panoramicjepa,
-  title   = {{360$^{\circ}$-JEPA}: Latent Prediction Is All You Need},
-  author  = {Yao Zhang and Shijie Lian and Bin Yu and Haishan Liu and Changti Wu
-             and Hang Phung and Zheng Hu and Ruoqi Yang and Tao Luo and Kai Hu
-             and Yichao Du and Zhirui Zhang and Zhaoyang Zeng and Yu Wu and Kai Chen},
-  journal = {arXiv preprint arXiv:2612.22573},
-  year    = {2026},
-  url     = {https://arxiv.org/abs/2612.22573}
-}
-```
 
 ---
 
@@ -256,6 +243,22 @@ The [track guide](repbench/README.md) lists individual task commands, training s
 ## Dependencies and data
 
 [EquiSSL](https://github.com/Jaywalk18/equissl-release) evaluation code from revision `f194c66e367ba074f86e351e27a59e0e9242c750` is bundled in [third_party/equissl](third_party/equissl) under its [original MIT license](third_party/equissl/LICENSE). The subset includes the Stanford2D3D readers, spherical sampling and depth metrics. V-JEPA, DINOv3, SphereUFormer, Detectron2 and the datasets remain subject to their respective terms.
+
+
+## Citation
+
+```bibtex
+@article{zhang2026panoramicjepa,
+  title   = {{360$^{\circ}$-JEPA}: Latent Prediction Is All You Need},
+  author  = {Yao Zhang and Shijie Lian and Bin Yu and Haishan Liu and Changti Wu
+             and Hang Phung and Zheng Hu and Ruoqi Yang and Tao Luo and Kai Hu
+             and Yichao Du and Zhirui Zhang and Zhaoyang Zeng and Yu Wu and Kai Chen},
+  journal = {arXiv preprint arXiv:2612.22573},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.22573}
+}
+```
+
 
 
 ## License
