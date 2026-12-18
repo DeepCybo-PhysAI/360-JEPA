@@ -5,9 +5,7 @@
 <p align="center">Learning panoramic representations by matching the same viewing direction across camera rotations.</p>
 
 <p align="center">
-  Yao Zhang<sup>1,2,8</sup> · Shijie Lian<sup>3,2,8</sup> · Bin Yu<sup>4,2,8</sup> · Haishan Liu<sup>5,2,8</sup> · Changti Wu<sup>6,2,8</sup><br>
-  Hang Phung<sup>9</sup> · Zheng Hu<sup>2</sup> · Ruoqi Yang<sup>2,8,10</sup> · Tao Luo<sup>8,11</sup> · Kai Hu<sup>8</sup><br>
-  Yichao Du<sup>8</sup> · Zhirui Zhang<sup>8</sup> · Zhaoyang Zeng<sup>8</sup> · Yu Wu<sup>1,†</sup> · Kai Chen<sup>2,7,8,†</sup><br>
+  Yao&nbsp;Zhang<sup>1,2,8</sup>&nbsp; Shijie&nbsp;Lian<sup>3,2,8</sup>&nbsp; Bin&nbsp;Yu<sup>4,2,8</sup>&nbsp; Haishan&nbsp;Liu<sup>5,2,8</sup>&nbsp; Changti&nbsp;Wu<sup>6,2,8</sup>&nbsp; Hang&nbsp;Phung<sup>9</sup>&nbsp; Zheng&nbsp;Hu<sup>2</sup>&nbsp; Ruoqi&nbsp;Yang<sup>2,8,10</sup>&nbsp; Tao&nbsp;Luo<sup>8,11</sup>&nbsp; Kai&nbsp;Hu<sup>8</sup>&nbsp; Yichao&nbsp;Du<sup>8</sup>&nbsp; Zhirui&nbsp;Zhang<sup>8</sup>&nbsp; Zhaoyang&nbsp;Zeng<sup>8</sup>&nbsp; Yu&nbsp;Wu<sup>1,†</sup>&nbsp; Kai&nbsp;Chen<sup>2,7,8,†</sup><br>
   <sup>1</sup>Wuhan University &nbsp;&nbsp; <sup>2</sup>Zhongguancun Academy<br>
   <sup>3</sup>Huazhong University of Science and Technology &nbsp;&nbsp; <sup>4</sup>Harbin Institute of Technology<br>
   <sup>5</sup>Nanjing University &nbsp;&nbsp; <sup>6</sup>East China Normal University<br>
