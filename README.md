@@ -2,10 +2,9 @@
   <a href="https://deepcybo-physai.github.io/360-JEPA/"><img src="docs/assets/logo-display.webp" width="480" alt="360°-JEPA"></a>
 </p>
 <p align="center"><strong>Latent Prediction Is All You Need</strong></p>
-<p align="center">Learning panoramic representations by matching the same viewing direction across camera rotations.</p>
 
 <p align="center">
-  Yao&nbsp;Zhang<sup>1,2,8</sup>&nbsp; Shijie&nbsp;Lian<sup>3,2,8</sup>&nbsp; Bin&nbsp;Yu<sup>4,2,8</sup>&nbsp; Haishan&nbsp;Liu<sup>5,2,8</sup>&nbsp; Changti&nbsp;Wu<sup>6,2,8</sup>&nbsp; Hang&nbsp;Phung<sup>9</sup>&nbsp; Zheng&nbsp;Hu<sup>2</sup>&nbsp; Ruoqi&nbsp;Yang<sup>2,8,10</sup>&nbsp; Tao&nbsp;Luo<sup>8,11</sup>&nbsp; Kai&nbsp;Hu<sup>8</sup>&nbsp; Yichao&nbsp;Du<sup>8</sup>&nbsp; Zhirui&nbsp;Zhang<sup>8</sup>&nbsp; Zhaoyang&nbsp;Zeng<sup>8</sup>&nbsp; Yu&nbsp;Wu<sup>1,†</sup>&nbsp; Kai&nbsp;Chen<sup>2,7,8,†</sup><br>
+  <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Zhang,+Y">Yao&nbsp;Zhang</a><sup>1,2,8</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Lian,+S">Shijie&nbsp;Lian</a><sup>3,2,8</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Yu,+B">Bin&nbsp;Yu</a><sup>4,2,8</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Liu,+H">Haishan&nbsp;Liu</a><sup>5,2,8</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Wu,+C">Changti&nbsp;Wu</a><sup>6,2,8</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Phung,+H">Hang&nbsp;Phung</a><sup>9</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Hu,+Z">Zheng&nbsp;Hu</a><sup>2</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Yang,+R">Ruoqi&nbsp;Yang</a><sup>2,8,10</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Luo,+T">Tao&nbsp;Luo</a><sup>8,11</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Hu,+K">Kai&nbsp;Hu</a><sup>8</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Du,+Y">Yichao&nbsp;Du</a><sup>8</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Zhang,+Z">Zhirui&nbsp;Zhang</a><sup>8</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Zeng,+Z">Zhaoyang&nbsp;Zeng</a><sup>8</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Wu,+Y">Yu&nbsp;Wu</a><sup>1,†</sup>&nbsp; <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Chen,+K">Kai&nbsp;Chen</a><sup>2,7,8,†</sup><br>
   <sup>1</sup>Wuhan University &nbsp;&nbsp; <sup>2</sup>Zhongguancun Academy<br>
   <sup>3</sup>Huazhong University of Science and Technology &nbsp;&nbsp; <sup>4</sup>Harbin Institute of Technology<br>
   <sup>5</sup>Nanjing University &nbsp;&nbsp; <sup>6</sup>East China Normal University<br>
@@ -23,6 +22,18 @@
   <a href="https://arxiv.org/abs/2612.22573"><img alt="arXiv 2612.22573" src="https://img.shields.io/badge/arXiv-2612.22573-b31b1b"></a>
   <a href="https://huggingface.co/papers/2612.22573"><img alt="Hugging Face Papers" src="https://img.shields.io/badge/Hugging%20Face-Papers-ffce45?logo=huggingface"></a>
   <a href="https://x.com/Sofilyzia_1/status/2132482939594420612"><img alt="TL;DR on X" src="https://img.shields.io/badge/TL%3BDR-181818?logo=x"></a>
+</p>
+
+<p align="center">
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#semantic"><img src="assets/gallery/semantic.webp" width="154" alt="Semantic segmentation"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#detection"><img src="assets/gallery/detection.webp" width="154" alt="Object detection"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#instance"><img src="assets/gallery/instance.webp" width="154" alt="Instance segmentation"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#tilt"><img src="assets/gallery/tilt.webp" width="154" alt="Rotated segmentation"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#rain"><img src="assets/gallery/rain.webp" width="154" alt="Deraining"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#fog"><img src="assets/gallery/fog.webp" width="154" alt="Dehazing"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#mixed_noise"><img src="assets/gallery/mixed_noise.webp" width="154" alt="Denoising"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#depth"><img src="assets/gallery/depth.webp" width="154" alt="Depth estimation"></a>
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#normal"><img src="assets/gallery/normal.webp" width="154" alt="Surface normal estimation"></a>
 </p>
 
 <p align="center">
@@ -53,7 +64,9 @@ Tilt a panoramic camera and a straight wall can become a curve in the flattened 
 | ![Upright RGB panorama](docs/assets/explorer-dit360/011/rgb.webp) | ![Same panorama tilted by 45 degrees](docs/assets/explorer-dit360/011/rgb-tilt45.webp) |
 | ![Upright semantic segmentation](docs/assets/explorer-dit360/011/ours-semantic.webp) | ![Tilted semantic segmentation](docs/assets/explorer-dit360/011/ours-rotated.webp) |
 
-<p align="center"><a href="https://deepcybo-physai.github.io/360-JEPA/#explorer">Rotate the panorama and switch between predictions →</a></p>
+<p align="center">
+  <a href="https://deepcybo-physai.github.io/360-JEPA/#explorer"><img src="assets/explorer.webp" width="720" alt="One panoramic view in RGB, semantic segmentation and depth"><br>Interactive 360° Explorer →</a>
+</p>
 
 ## Method
 
