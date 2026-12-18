@@ -114,7 +114,6 @@ With one pass over 85K unlabeled panoramas, **360°-JEPA-P** improves rotated se
 - [Image restoration](https://deepcybo-physai.github.io/360-JEPA/#restoration) · Deraining, dehazing and denoising
 
 
----
 
 ## Code
 
