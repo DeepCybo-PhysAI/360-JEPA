@@ -54,8 +54,6 @@ def cache(model, dataset):
 class Head(nn.Module):
     def __init__(self, channels, grid, depth):
         super().__init__()
-        if depth:
-            self.conv = nn.Conv2d(768, 14, 1)
         self.conv = nn.Conv2d(channels, 1 if depth else 14, 1)
         self.register_buffer("grid", grid)
 
