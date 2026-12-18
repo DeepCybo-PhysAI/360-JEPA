@@ -7,6 +7,8 @@ import torch.nn.functional as F
 from scipy.spatial.transform import Rotation
 from torch.utils.data import DataLoader
 
+from pano_jepa import precision
+
 gh, gw = 16, 32
 
 
@@ -38,7 +40,7 @@ VIEWS = [
 
 
 def tokens(m, tag, x):
-    with torch.autocast("cuda", dtype=torch.bfloat16):
+    with precision.autocast():
         z = m(x[:, :, None])
     assert z.shape[:2] == (len(x), 512)
     return z.float()

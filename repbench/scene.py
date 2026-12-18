@@ -6,6 +6,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
+from pano_jepa import precision
 from pano_jepa.data import normalize, read_erp
 
 
@@ -34,7 +35,7 @@ class Rooms:
 
 @torch.no_grad()
 def extract(model, ds):
-    with torch.autocast("cuda", dtype=torch.bfloat16):
+    with precision.autocast():
         return torch.cat(
             [
                 model(normalize(x.cuda())).float().mean(1).cpu()

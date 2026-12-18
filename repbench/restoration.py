@@ -10,6 +10,8 @@ from torch import nn
 from torch.nn import functional as F
 from torch.utils.data import DataLoader
 
+from pano_jepa import precision
+
 
 def conv(block, x):
     return block(F.pad(F.pad(x, (1, 1, 0, 0), "circular"), (0, 0, 1, 1), "reflect"))
@@ -172,11 +174,11 @@ def cache_features(model, x):
         handles.append(layers[k - 1].register_forward_hook(capture))
     feats = torch.empty(
         (len(x), 4, 1024, 16, 32),
-        dtype=torch.bfloat16,
+        dtype=precision.dtype(),
         device="cuda" if torch.cuda.mem_get_info()[0] > 55 * 1024**3 else "cpu",
     )
     try:
-        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.no_grad(), precision.autocast():
             for i in range(0, len(x), 8):
                 rgb = F.avg_pool2d(x[i : i + 8].cuda().float() / 255, 2)
                 rgb = (
@@ -218,6 +220,7 @@ def restore(model, task, data, d):
     head = Decoder().cuda()
     opt = torch.optim.AdamW(head.parameters(), lr=0.0003, weight_decay=0.0001)
     sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, 8, eta_min=0.00003)
+    scale = precision.scaler()
     losses = []
     latitude = weights(y)[0, 0, :, 0].cuda()
     for epoch in range(8):
@@ -245,15 +248,16 @@ def restore(model, task, data, d):
             b = crops(y)
             v = torch.tensor(ys, device="cuda")
             u = torch.tensor(xs, device="cuda")
-            with torch.autocast("cuda", dtype=torch.bfloat16):
+            with precision.autocast():
                 pred = head(feats[ids].cuda(), v, u, 128, 128)
             w = latitude[v[:, None] + torch.arange(128, device="cuda")][
                 :, None, 10:-10, None
             ]
             loss = ((pred - b)[:, :, 10:-10, 10:-10].abs() * w).mean() / w.mean()
             opt.zero_grad(set_to_none=True)
-            loss.backward()
-            opt.step()
+            scale.scale(loss).backward()
+            scale.step(opt)
+            scale.update()
             total += loss.item()
         losses.append(total / 500)
         sch.step()
@@ -266,7 +270,7 @@ def restore(model, task, data, d):
             a = x[i : i + 2].cuda().float() / 255
             b = y[i : i + 2].cuda().float() / 255
             zero = torch.zeros(len(a), device="cuda")
-            with torch.autocast("cuda", dtype=torch.bfloat16):
+            with precision.autocast():
                 pred = head(feats[i : i + 2].cuda(), zero, zero, 512, 1024)
             for name, z in [("input", a), ("restored", pred)]:
                 metric = metrics(z, b)

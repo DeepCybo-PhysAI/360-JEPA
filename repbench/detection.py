@@ -13,6 +13,8 @@ from pycocotools import mask as mask_util
 from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
 
+from pano_jepa import precision
+
 from .detector import SIZE, Probe, coco_head
 from .periodic import W, canonical, circular_nms, install, overlap
 
@@ -44,13 +46,13 @@ def cache(split, body, args):
                 image.convert("RGB").resize(SIZE[::-1], Image.Resampling.BICUBIC)
             )
         rgb = torch.from_numpy(pixels).cuda().permute(2, 0, 1).float().div_(255)
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with precision.autocast():
             tokens = body(((rgb - mean) / std)[None, :, None])
         assert tokens.shape == (1, 4608, 1024)
         values[key] = (
             tokens.transpose(1, 2)
             .reshape(1, 1024, 48, 96)
-            .bfloat16()
+            .to(precision.dtype())
             .contiguous()
             .cpu()
         )

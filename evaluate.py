@@ -10,6 +10,7 @@ from torch import nn
 from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset, TensorDataset
 
+from pano_jepa import precision
 from pano_jepa.data import normalize, read_erp
 from pano_jepa.geometry import directions, warp
 from pano_jepa.models import encoder
@@ -36,9 +37,9 @@ class Stanford(Dataset):
 
 @torch.no_grad()
 def features(model, rgb):
-    with torch.autocast("cuda", dtype=torch.bfloat16):
+    with precision.autocast():
         tokens = model(rgb)
-    return tokens.transpose(1, 2).reshape(len(rgb), -1, 16, 32).bfloat16().contiguous()
+    return precision.store(tokens.transpose(1, 2).reshape(len(rgb), -1, 16, 32)).contiguous()
 
 
 def cache(model, dataset):
@@ -238,6 +239,12 @@ def main():
         "--task", choices=[*TASKS, "pose", "spherical", "all"], required=True
     )
     parser.add_argument("--rotate", action="store_true")
+    parser.add_argument(
+        "--dtype",
+        choices=precision.CHOICES,
+        default="auto",
+        help="Encoder precision; auto uses bf16 on Ampere or newer and fp16 otherwise",
+    )
     args = parser.parse_args()
     tasks = TASKS if args.task == "all" else [args.task]
     if args.task == "pose" or args.pose_data or args.pose_source:
@@ -269,6 +276,7 @@ def main():
         if not args.coco.is_file():
             parser.error(f"Missing COCO checkpoint {args.coco}")
     torch.set_num_threads(3)
+    print(f"Encoder precision {precision.set_dtype(args.dtype)}", flush=True)
     args.output.mkdir(exist_ok=True, parents=True)
     model = encoder(config, args.checkpoint).eval().requires_grad_(False).cuda()
     results = {}

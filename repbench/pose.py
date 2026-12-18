@@ -6,6 +6,8 @@ import torch
 from PIL import Image
 from torchvision.ops import roi_align
 
+from pano_jepa import precision
+
 JOINTS = [0, 1, 2, 4, 5, 7, 8, 10, 11, 12, 15, 16, 17, 18, 19, 20, 21]
 NAMES = "pelvis left_hip right_hip left_knee right_knee left_ankle right_ankle left_foot right_foot neck head left_shoulder right_shoulder left_elbow right_elbow left_wrist right_wrist".split()
 
@@ -103,7 +105,7 @@ def extract(rows, model):
         x = (x - x.new_tensor([0.485, 0.456, 0.406])[:, None, None]) / x.new_tensor(
             [0.229, 0.224, 0.225]
         )[:, None, None]
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with precision.autocast():
             patches = model(x[None, :, None])
         assert patches.shape[:2] == (1, 2048)
         grid = patches.transpose(1, 2).reshape(1, -1, 32, 64).float()

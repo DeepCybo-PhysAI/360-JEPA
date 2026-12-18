@@ -5,6 +5,8 @@ import torch
 from PIL import Image
 from torch.nn import functional as F
 
+from pano_jepa import precision
+
 
 def normal(model, data, dest):
     manifest = json.loads((data / "manifest.json").read_text())
@@ -26,11 +28,11 @@ def normal(model, data, dest):
                 x = (
                     x - x.new_tensor([0.485, 0.456, 0.406])[None, :, None, None]
                 ) / x.new_tensor([0.229, 0.224, 0.225])[None, :, None, None]
-                with torch.autocast("cuda", dtype=torch.bfloat16):
+                with precision.autocast():
                     z = encoder(x[:, :, None])
                 assert z.shape[1:] == (512, 1024)
                 features.append(
-                    z.transpose(1, 2).reshape(-1, 1024, 16, 32).bfloat16().cpu()
+                    precision.store(z.transpose(1, 2).reshape(-1, 1024, 16, 32)).cpu()
                 )
         return torch.cat(features), torch.stack(labels)
 
