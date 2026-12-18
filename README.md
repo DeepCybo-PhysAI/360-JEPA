@@ -149,7 +149,7 @@ The MTPano variant starts from [MTPano-140k](https://huggingface.co/jdzhang0929/
 
 ## Installation
 
-Run from the repository root. The reference environment uses Linux, Python 3.10, PyTorch 2.7.1 and CUDA 12.8. Adaptation and evaluation use CUDA with BF16. The geometry checks run on CPU.
+Run from the repository root. The reference environment uses Linux, Python 3.10, PyTorch 2.7.1 and CUDA 12.8. Adaptation uses CUDA with BF16. Evaluation and feature extraction accept `--dtype {auto,bf16,fp16,fp32}`; `auto` keeps BF16 on Ampere or newer GPUs and selects FP16 on GPUs without native BF16, such as the T4. The geometry checks run on CPU.
 
 ```bash
 python -m venv .venv
@@ -182,6 +182,13 @@ python extract.py --config configs/dino_c.yaml --checkpoint weights/360-jepa-c-d
 ```
 
 The output is a float32 tensor of shape `[16, 32, 1024]` in row-major ERP order. Only patch tokens are saved. Load it with `torch.load("outputs/adapted.pt", weights_only=True)`.
+
+For many panoramas, pass a folder or a UTF-8 list of paths with `--images`. The command loads the model once, encodes batches and writes one tensor per image under `--output`, mirroring the input layout. `--layers 6,12,18,24` stores the normalized patch tokens after those blocks as a `[4, 16, 32, 1024]` tensor. `--dtype fp16` runs the encoder under FP16 autocast and `--save-dtype fp16` halves the file size.
+
+```bash
+python extract.py --config configs/dino_c.yaml --checkpoint weights/360-jepa-c-dinov3-l.pth \
+    --images data/panoramas --output outputs/features --batch-size 32 --dtype auto --save-dtype fp16
+```
 
 ## Adapt on panoramas
 
