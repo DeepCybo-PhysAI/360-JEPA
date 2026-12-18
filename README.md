@@ -147,13 +147,13 @@ This repository contains the ViT-L/16 adaptation recipes, dense feature extracti
 
 ## Checkpoints
 
-Each file contains a ViT-L/16 student encoder after one pass over 85k panoramas. Select the Hugging Face icon to view a checkpoint. Save the weights in `weights/` for local use. Inference with `--checkpoint` requires no separate backbone download.
+Each file contains a ViT-L/16 student encoder after one pass over 85k panoramas. Select a model in the Hugging Face column to view its checkpoint. Save the weights in `weights/` for local use. Inference with `--checkpoint` requires no separate backbone download.
 
 | Model | Initialization | Hugging Face | Inference config |
 |---|---|:---:|---|
-| 360-JEPA-P | DINOv3-L | <a href="https://huggingface.co/Sofilyzia/360-JEPA/blob/main/360-jepa-p-dinov3-l.pth"><img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" width="24" alt="Hugging Face" title="View on Hugging Face"></a> | [`configs/dino_p.yaml`](configs/dino_p.yaml) |
-| 360-JEPA-C | DINOv3-L | <a href="https://huggingface.co/Sofilyzia/360-JEPA/blob/main/360-jepa-c-dinov3-l.pth"><img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" width="24" alt="Hugging Face" title="View on Hugging Face"></a> | [`configs/dino_c.yaml`](configs/dino_c.yaml) |
-| 360-JEPA-C | MTPano-140k | <a href="https://huggingface.co/Sofilyzia/360-JEPA/blob/main/360-jepa-c-mtpano-140k.pth"><img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" width="24" alt="Hugging Face" title="View on Hugging Face"></a> | [`configs/dino_c.yaml`](configs/dino_c.yaml) |
+| 360-JEPA-P | DINOv3-L | <a href="https://huggingface.co/Sofilyzia/360-JEPA/blob/main/360-jepa-p-dinov3-l.pth"><img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" width="20" align="absmiddle" alt="">&nbsp;DINOv3-L&nbsp;·&nbsp;P</a> | [`configs/dino_p.yaml`](configs/dino_p.yaml) |
+| 360-JEPA-C | DINOv3-L | <a href="https://huggingface.co/Sofilyzia/360-JEPA/blob/main/360-jepa-c-dinov3-l.pth"><img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" width="20" align="absmiddle" alt="">&nbsp;DINOv3-L&nbsp;·&nbsp;C</a> | [`configs/dino_c.yaml`](configs/dino_c.yaml) |
+| 360-JEPA-C | MTPano-140k | <a href="https://huggingface.co/Sofilyzia/360-JEPA/blob/main/360-jepa-c-mtpano-140k.pth"><img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" width="20" align="absmiddle" alt="">&nbsp;MTPano-140k&nbsp;·&nbsp;C</a> | [`configs/dino_c.yaml`](configs/dino_c.yaml) |
 
 The MTPano variant starts from [MTPano-140k](https://huggingface.co/jdzhang0929/MTPano) and uses an encoder learning rate of 2e-6 during adaptation. It shares the DINOv3-L inference architecture.
 
