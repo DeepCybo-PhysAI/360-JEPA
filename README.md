@@ -1,0 +1,94 @@
+<p align="center">
+  <a href="https://deepcybo-physai.github.io/360-JEPA/"><img src="docs/assets/logo-display.webp" width="480" alt="360°-JEPA"></a>
+</p>
+<p align="center"><strong>Latent Prediction Is All You Need</strong></p>
+<p align="center">Learning panoramic representations by matching the same viewing direction across camera rotations.</p>
+
+<p align="center">
+  Yao Zhang<sup>1,2,8</sup> · Shijie Lian<sup>3,2,8</sup> · Bin Yu<sup>4,2,8</sup> · Haishan Liu<sup>5,2,8</sup> · Changti Wu<sup>6,2,8</sup><br>
+  Hang Phung<sup>9</sup> · Zheng Hu<sup>2</sup> · Ruoqi Yang<sup>2,8,10</sup> · Tao Luo<sup>8,11</sup> · Kai Hu<sup>8</sup><br>
+  Yichao Du<sup>8</sup> · Zhirui Zhang<sup>8</sup> · Zhaoyang Zeng<sup>8</sup> · Yu Wu<sup>1,†</sup> · Kai Chen<sup>2,7,8,†</sup><br>
+  <sup>1</sup>Wuhan University &nbsp;&nbsp; <sup>2</sup>Zhongguancun Academy<br>
+  <sup>3</sup>Huazhong University of Science and Technology &nbsp;&nbsp; <sup>4</sup>Harbin Institute of Technology<br>
+  <sup>5</sup>Nanjing University &nbsp;&nbsp; <sup>6</sup>East China Normal University<br>
+  <sup>7</sup>Zhongguancun Institute of Artificial Intelligence &nbsp;&nbsp; <sup>8</sup>DeepCybo<br>
+  <sup>9</sup>SCUT &nbsp;&nbsp; <sup>10</sup>BUAA &nbsp;&nbsp; <sup>11</sup>ZJU<br>
+  <sub>† Corresponding authors</sub>
+</p>
+
+<p align="center">
+  <a href="https://deepcybo-physai.github.io/360-JEPA/"><img alt="Project page" src="https://img.shields.io/badge/Project-360%C2%B0--JEPA-2563eb?logo=github"></a>
+  <a href="https://arxiv.org/abs/2612.22573"><img alt="arXiv 2612.22573" src="https://img.shields.io/badge/arXiv-2612.22573-b31b1b"></a>
+  <a href="https://huggingface.co/papers/2612.22573"><img alt="Hugging Face Papers" src="https://img.shields.io/badge/Hugging%20Face-Papers-ffce45?logo=huggingface"></a>
+  <a href="https://x.com/Sofilyzia_1/status/2132482939594420612"><img alt="TL;DR on X" src="https://img.shields.io/badge/TL%3BDR-181818?logo=x"></a>
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#method">Method</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#360repbench">360RepBench</a> ·
+  <a href="#citation">Citation</a>
+</p>
+
+---
+
+## News & Roadmap
+
+- [x] Released the [paper](https://arxiv.org/abs/2612.22573) and the [interactive 360° viewer](https://deepcybo-physai.github.io/360-JEPA/#explorer).
+- [ ] Release the training and evaluation code
+
+## Overview
+
+Tilt a panoramic camera and a straight wall can become a curve in the flattened image. The wall stays in view, but its pixels move and stretch. **360°-JEPA** uses that change as a training signal. Given a patch in one view, the model predicts the representation of the same physical direction in another view.
+
+| Upright panorama | 45° tilt |
+|:---:|:---:|
+| ![Upright RGB panorama](docs/assets/explorer-dit360/011/rgb.webp) | ![Same panorama tilted by 45 degrees](docs/assets/explorer-dit360/011/rgb-tilt45.webp) |
+| ![Upright semantic segmentation](docs/assets/explorer-dit360/011/ours-semantic.webp) | ![Tilted semantic segmentation](docs/assets/explorer-dit360/011/ours-rotated.webp) |
+
+<p align="center"><a href="https://deepcybo-physai.github.io/360-JEPA/#explorer">Rotate the panorama and switch between predictions →</a></p>
+
+## Method
+
+![360°-JEPA training diagram showing a masked student view and a complete teacher view aligned by viewing direction](assets/method.png)
+
+1. **Encode two views.** A student sees a masked, rotated panorama at 256 × 512. A momentum teacher sees the full panorama at 384 × 768.
+2. **Align the rays.** The known camera rotations map each student patch to its location in the teacher view. This correspondence requires no depth estimates.
+3. **Predict the teacher target.** Both visible and masked patches contribute to the loss, weighted by the solid angle they cover. **360°-JEPA-C** predicts continuous embeddings. **360°-JEPA-P** predicts distributions over learned prototypes.
+
+Downstream tasks use the frozen student encoder. The teacher and predictor add no inference cost.
+
+## Results
+
+With one pass over 85K unlabeled panoramas, **360°-JEPA-P** improves rotated segmentation by **5.46 mIoU** on DINOv3-L. **360°-JEPA-C** improves depth accuracy by **10.94 percentage points**.
+
+| Frozen DINOv3-L | Upright mIoU ↑ | Rotated mIoU ↑ | Polar mIoU ↑ | Depth δ₁ (%) ↑ |
+|:---|---:|---:|---:|---:|
+| Unadapted | 51.00 | 46.08 | 19.72 | 67.25 |
+| + 360°-JEPA-P | **52.38 ± 0.26** | **51.54 ± 0.61** | **46.78** | 76.33 ± 0.99 |
+| + 360°-JEPA-C | 51.60 ± 0.19 | 50.04 ± 0.22 | 45.36 | **78.19 ± 0.10** |
+
+[Table 2 of the paper](https://arxiv.org/pdf/2612.22573) reports means ± sample standard deviations over three seeds for the adapted models. Polar mIoU uses a single seed.
+
+## 360RepBench
+
+360RepBench evaluates frozen representations across **14 tracks**. Its restoration tasks use **PanoEnhance-10K**, a collection of 30,000 paired examples. Explore selected tasks in the project gallery.
+
+- [Scene understanding](https://deepcybo-physai.github.io/360-JEPA/#understanding) · Segmentation, detection, depth and surface normals
+- [Spherical robustness](https://deepcybo-physai.github.io/360-JEPA/#robustness) · Segmentation under camera rotation
+- [Image restoration](https://deepcybo-physai.github.io/360-JEPA/#restoration) · Deraining, dehazing and denoising
+
+## Citation
+
+```bibtex
+@article{zhang2026panoramicjepa,
+  title   = {{360$^{\circ}$-JEPA}: Latent Prediction Is All You Need},
+  author  = {Yao Zhang and Shijie Lian and Bin Yu and Haishan Liu and Changti Wu
+             and Hang Phung and Zheng Hu and Ruoqi Yang and Tao Luo and Kai Hu
+             and Yichao Du and Zhirui Zhang and Zhaoyang Zeng and Yu Wu and Kai Chen},
+  journal = {arXiv preprint arXiv:2612.22573},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.22573}
+}
+```
