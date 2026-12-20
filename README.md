@@ -269,4 +269,4 @@ The original code and documentation in this repository are available under the [
 ## ⭐ Star History
 
 
-[![Star History Chart](https://api.star-history.com/chart?repos=DeepCybo-PhysAI/360-JEPA&type=date&legend=top-left)](https://www.star-history.com/?repos=DeepCybo-PhysAI%2F360-JEPA&type=date&legend=top-left)
+[![Star History Chart](assets/star-history.svg)](https://www.star-history.com/?repos=DeepCybo-PhysAI%2F360-JEPA&type=date&legend=top-left)
