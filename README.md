@@ -24,6 +24,7 @@
   <a href="https://huggingface.co/Sofilyzia/360-JEPA"><img alt="Hugging Face Models" src="https://img.shields.io/badge/Hugging%20Face-Models-ffce45?logo=huggingface"></a>
   <a href="https://huggingface.co/papers/2612.22573"><img alt="Hugging Face Papers" src="https://img.shields.io/badge/Hugging%20Face-Papers-ffce45?logo=huggingface"></a>
   <a href="https://x.com/Sofilyzia_1/status/2132482939594420612"><img alt="TL;DR on X" src="https://img.shields.io/badge/TL%3BDR-181818?logo=x"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-2ea44f"></a>
 </p>
 
 <p align="center">
