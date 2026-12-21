@@ -81,7 +81,10 @@ def manifest(data_root, source_root):
         if len(used) == len(splits):
             break
     if len(rows) != 104:
-        raise ValueError("Expected 26 eligible scenes with four frames each")
+        raise ValueError(
+            "Expected 26 eligible scenes with four frames each, "
+            f"found {len(used)} eligible scenes"
+        )
     return rows
 
 

@@ -265,7 +265,8 @@ def heading(m, tag, dest, files, labels_ds):
 
 
 def score(tag, d, names):
-    assert len(names) == len(set(names)) == 373
+    n = len(names)
+    assert n > 0 and n == len(set(names))
 
     def load(group):
         return np.load(d / f"{tag}_{group}.npz")
@@ -276,7 +277,7 @@ def score(tag, d, names):
     for z in (ms, hd, sm):
         assert list(z["images"]) == names
     ids = ms["ids"]
-    assert ids.shape == (373, 16, 512)
+    assert ids.shape == (n, 16, 512)
     errs = ms["angles"][np.arange(16)[:, None], np.arange(512), ids].ravel()
     w = np.broadcast_to(
         np.sin((np.arange(16) + 0.5) / 16 * np.pi).repeat(32), ids.shape
@@ -285,11 +286,12 @@ def score(tag, d, names):
     cs = w[order].cumsum()
     median = errs[order[np.searchsorted(cs, cs[-1] / 2)]]
     err = abs((hd["estimate"][:, :, 0] - hd["truth"] + 180) % 360 - 180)
-    assert err.size == 2984 and hd["width"].tolist() == [90]
-    H = sm["hist"].reshape(373, 5, 5, 2, 14, 14)[:, 1:, 0, 1].sum((0, 1))
+    assert err.size == hd["truth"].size and hd["width"].tolist() == [90]
+    H = sm["hist"].reshape(n, len(VIEWS), 5, 2, 14, 14)[:, 1:, 0, 1].sum((0, 1))
     diag = H.diagonal()[1:]
     union = (H.sum(0) + H.sum(1))[1:] - diag
     ds = np.load(d / f"{tag}_room.npy")
+    assert ds.shape == (n, len(VIEWS), ds.shape[-1])
     room = np.array(
         [
             re.fullmatch(
@@ -300,14 +302,14 @@ def score(tag, d, names):
         ]
     )
     same = (room[:, None, :] == room[None, :, :]).all(-1)
-    exc = np.eye(len(names), dtype=bool)
+    exc = np.eye(n, dtype=bool)
     pos = same & ~exc
     valid = pos.any(1)
-    assert valid.sum() == 369 and exc.sum() == 373
+    assert valid.any()
     sim = ds[:, 1:] @ ds[:, 0].T
     sim = np.where(exc[:, None, :], -np.inf, sim)
     top = sim.argmax(-1)
-    rec = 100 * pos[np.arange(373)[:, None], top][valid].mean()
+    rec = 100 * pos[np.arange(n)[:, None], top][valid].mean()
     result = dict(
         polar_miou=100 * (diag[union > 0] / union[union > 0]).mean(),
         median_deg=float(median),

@@ -10,6 +10,8 @@ from torch import nn
 from torch.nn import functional as F
 from torch.utils.data import DataLoader
 
+from pano_jepa.memory import require_host_bytes
+
 
 def conv(block, x):
     return block(F.pad(F.pad(x, (1, 1, 0, 0), "circular"), (0, 0, 1, 1), "reflect"))
@@ -170,10 +172,17 @@ def cache_features(model, x):
             hs[k] = a[0] if isinstance(a, tuple) else a
 
         handles.append(layers[k - 1].register_forward_hook(capture))
+    if torch.cuda.mem_get_info()[0] > 55 * 1024**3:
+        device = "cuda"
+    else:
+        device = "cpu"
+        require_host_bytes(
+            len(x) * 4 * 1024 * 16 * 32 * 2, "The feature cache for tracks 5-7"
+        )
     feats = torch.empty(
         (len(x), 4, 1024, 16, 32),
         dtype=torch.bfloat16,
-        device="cuda" if torch.cuda.mem_get_info()[0] > 55 * 1024**3 else "cpu",
+        device=device,
     )
     try:
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
@@ -204,6 +213,7 @@ def restore(model, task, data, d):
         and ds.rows[7999]["split"] == "train"
         and ds.rows[8000]["split"] == "test"
     )
+    require_host_bytes(2 * 9000 * 3 * 512 * 1024, "The RGB cache for tracks 5-7")
     x = torch.empty((9000, 3, 512, 1024), dtype=torch.uint8)
     y = torch.empty_like(x)
     for i, (a, b) in enumerate(
