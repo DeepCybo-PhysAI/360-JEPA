@@ -23,6 +23,17 @@ class GeometryTest(unittest.TestCase):
                 warp(field, directions(h, w), identity), field, atol=atol, rtol=0
             )
 
+    @unittest.skipUnless(torch.backends.mps.is_available(), "MPS is not available")
+    def test_mps_warp_matches_cpu(self):
+        h, w = 32, 64
+        field = torch.linspace(0, 1, w).expand(1, 1, h, w)
+        rotation = torch.tensor([[[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]]])
+        expected = warp(field, directions(h, w), rotation)
+        actual = warp(
+            field.to("mps"), directions(h, w, "mps"), rotation.to("mps")
+        ).cpu()
+        torch.testing.assert_close(actual, expected, atol=5e-5, rtol=0)
+
     def test_quadrants(self):
         visible, hidden = masks(32, torch.Generator().manual_seed(420))
         ids = torch.cat((visible, hidden), 1).sort().values

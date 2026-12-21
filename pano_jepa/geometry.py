@@ -21,9 +21,18 @@ def warp(source, rays, rotation):
     x = torch.atan2(v[..., 1], v[..., 0]) / math.pi * width / (width + 2)
     y = 2 * v[..., 2].clamp(-1, 1).acos() / math.pi - 1
     padded = F.pad(source, (1, 1, 0, 0), mode="circular")
-    return F.grid_sample(
-        padded, torch.stack((x, y), -1), padding_mode="border", align_corners=False
+    # Clamp to the outermost pixel centers instead of asking grid_sample for
+    # border padding: the result is identical, and MPS does not implement
+    # grid_sample border padding.
+    height, width = padded.shape[-2:]
+    grid = torch.stack(
+        (
+            x.clamp(-1 + 1 / width, 1 - 1 / width),
+            y.clamp(-1 + 1 / height, 1 - 1 / height),
+        ),
+        -1,
     )
+    return F.grid_sample(padded, grid, padding_mode="zeros", align_corners=False)
 
 
 def masks(batch, generator, device="cpu"):

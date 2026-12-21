@@ -50,22 +50,50 @@ def backend():
     return "nccl" if dist.is_nccl_available() else "gloo"
 
 
+def device():
+    """Return the training device: CUDA, then MPS, then CPU."""
+    if torch.cuda.is_available():
+        return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
+def peak_memory_mib(dev):
+    if dev == "cuda":
+        return torch.cuda.max_memory_allocated() / 2**20
+    if dev == "mps":
+        return torch.mps.current_allocated_memory() / 2**20
+    return 0.0
+
+
 def main():
     args = options()
     out = args.output
-    rank = int(os.environ["LOCAL_RANK"])
-    torch.cuda.set_device(rank)
-    dist.init_process_group(backend())
+    dev = device()
+    launched = "LOCAL_RANK" in os.environ
+    if dev == "mps" and launched and int(os.environ.get("WORLD_SIZE", "1")) > 1:
+        raise ValueError(
+            "MPS training runs in a single process; launch train.py without torchrun."
+        )
+    distributed = launched and dev != "mps"
+    if distributed:
+        rank = int(os.environ["LOCAL_RANK"])
+        if dev == "cuda":
+            torch.cuda.set_device(rank)
+        dist.init_process_group(backend())
+        if dist.get_world_size() != int(os.environ["LOCAL_WORLD_SIZE"]):
+            raise ValueError("Use a single node")
+        world = dist.get_world_size()
+    else:
+        rank, world = 0, 1
     cfg = yaml.safe_load(args.config.read_text())
     if cfg["objective"] not in ("patch_ce", "continuous_l1") or cfg[
         "target_frame"
     ] not in ("same", "cross"):
         raise ValueError("Invalid objective or target_frame")
-    if dist.get_world_size() != int(os.environ["LOCAL_WORLD_SIZE"]):
-        raise ValueError("Use a single node")
     use_ibot = cfg["objective"] == "patch_ce"
     cross = cfg["target_frame"] == "cross"
-    world = dist.get_world_size()
     n, batch, width = 4, 32, 1024
     if world not in (1, 2, 4, 8):
         raise ValueError("Use 1, 2, 4 or 8 GPUs")
@@ -98,33 +126,36 @@ def main():
     }
     if (out / "encoder.pt").exists():
         raise FileExistsError("Completed run. Choose a new output directory.")
-    student = models.encoder(cfg).cuda().train()
+    student = models.encoder(cfg).to(dev).train()
     teacher = copy.deepcopy(student).requires_grad_(False).eval()
-    predictor = models.predictor(cfg).cuda()
-    enc = DDP(
-        student,
-        device_ids=[rank],
-        broadcast_buffers=False,
-        find_unused_parameters=True,
-        gradient_as_bucket_view=True,
-    )
-    pred = DDP(
-        predictor,
-        device_ids=[rank],
-        broadcast_buffers=False,
-        find_unused_parameters=True,
-        gradient_as_bucket_view=True,
-    )
-    aux = torch.nn.ModuleDict().cuda()
+    predictor = models.predictor(cfg).to(dev)
+    if distributed:
+        ddp_kwargs = dict(
+            device_ids=[rank] if dev == "cuda" else None,
+            broadcast_buffers=False,
+            find_unused_parameters=True,
+            gradient_as_bucket_view=True,
+        )
+        enc = DDP(student, **ddp_kwargs)
+        pred = DDP(predictor, **ddp_kwargs)
+    else:
+        enc, pred = student, predictor
+    aux = torch.nn.ModuleDict().to(dev)
     if use_ibot:
         aux["prototypes"] = torch.nn.Sequential(
             torch.nn.Linear(width, 2048),
             torch.nn.GELU(),
             torch.nn.Linear(2048, cfg["prototypes"]),
-        ).cuda()
+        ).to(dev)
         target_head = copy.deepcopy(aux["prototypes"]).eval().requires_grad_(False)
-        center = torch.zeros(cfg["prototypes"], device="cuda")
-    heads = {k: DDP(v, device_ids=[rank]) for k, v in aux.items()}
+        center = torch.zeros(cfg["prototypes"], device=dev)
+    if distributed:
+        heads = {
+            k: DDP(v, device_ids=[rank] if dev == "cuda" else None)
+            for k, v in aux.items()
+        }
+    else:
+        heads = aux
     active = (
         list(student.parameters())
         + list(predictor.parameters())
@@ -172,40 +203,41 @@ def main():
         batch_size=batch // world,
         num_workers=2,
     )
-    pixels = directions(256, 512, "cuda")
-    high_pixels = directions(384, 768, "cuda")
-    patches = directions(16, 32, "cuda")
+    pixels = directions(256, 512, dev)
+    high_pixels = directions(384, 768, dev)
+    patches = directions(16, 32, dev)
     start = time.monotonic()
     for step, (low_batch, high_batch) in enumerate(loader, done + 1):
-        vis, hid = masks(batch, mgen, "cuda")
+        vis, hid = masks(batch, mgen, dev)
         rotations = []
         for _ in range(4):
             axes = rgen.normal(size=(8, 3))
             axes /= np.linalg.norm(axes, axis=1, keepdims=True)
             rotations.append(axes * rgen.uniform(0, np.pi / 2, (8, 1)))
         matrices = Rotation.from_rotvec(np.concatenate(rotations)).as_matrix()
-        update_loss = torch.zeros((), device="cuda")
+        update_loss = torch.zeros((), device=dev)
         for virtual_rank, lo, hi in zip(
             range(rank, 8, world), low_batch.split(n), high_batch.split(n)
         ):
             sl = slice(virtual_rank * n, (virtual_rank + 1) * n)
-            mat = torch.tensor(matrices[sl], device="cuda", dtype=torch.float32)
+            mat = torch.tensor(matrices[sl], device=dev, dtype=torch.float32)
             gh, gw = 24, 48
             hidden = hid[sl]
-            x = warp(normalize(lo.cuda())[:, :, 0], pixels, mat)[:, :, None]
+            x = warp(normalize(lo.to(dev))[:, :, 0], pixels, mat)[:, :, None]
             indices_for_logits = torch.cat([hidden, vis[sl]], dim=1)
             torch.manual_seed(cfg["seed"] * 1000000 + step * 8 + virtual_rank)
             transform = mat if cross else torch.eye(3, device=mat.device).expand_as(mat)
-            image = normalize(hi.cuda())
+            image = normalize(hi.to(dev))
             if not cross:
                 image = warp(image[:, :, 0], high_pixels, mat)[:, :, None]
-            with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+            with torch.no_grad(), torch.autocast(dev, dtype=torch.bfloat16):
                 tokens = teacher(image)
             if use_ibot:
-                with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+                with torch.no_grad(), torch.autocast(dev, dtype=torch.bfloat16):
                     logits = target_head(tokens).float()
                 mean = logits.mean((0, 1))
-                dist.all_reduce(mean)
+                if distributed:
+                    dist.all_reduce(mean)
                 center.lerp_(mean / world, 1 - cfg["center_momentum"])
                 grid = logits.transpose(1, 2).reshape(n, -1, gh, gw)
                 aligned = warp(grid, patches, transform).flatten(2).transpose(1, 2)
@@ -232,7 +264,7 @@ def main():
                 targets = F.layer_norm(aligned, (width,)).gather(
                     1, indices_for_logits[:, :, None].expand(-1, -1, width)
                 )
-            with torch.autocast("cuda", dtype=torch.bfloat16):
+            with torch.autocast(dev, dtype=torch.bfloat16):
                 features = enc(x, masks=[vis[sl]])
                 a, b = pred(features, vis[sl], hidden, mod="image")
                 if use_ibot:
@@ -275,12 +307,12 @@ def main():
                 )
         if step == 1 or step % 32 == 0 or step == steps:
             avg = update_loss.clone()
-            dist.all_reduce(avg)
+            if distributed:
+                dist.all_reduce(avg)
             avg /= world
-            peak = torch.tensor(
-                torch.cuda.max_memory_allocated() / 2**20, device="cuda"
-            )
-            dist.all_reduce(peak, op=dist.ReduceOp.MAX)
+            peak = torch.tensor(peak_memory_mib(dev), device=dev)
+            if distributed:
+                dist.all_reduce(peak, op=dist.ReduceOp.MAX)
             if rank == 0:
                 rec = {
                     "step": step,
@@ -320,8 +352,10 @@ def main():
                             "rgen": rng,
                         },
                     )
-            dist.barrier()
-    dist.destroy_process_group()
+            if distributed:
+                dist.barrier()
+    if distributed:
+        dist.destroy_process_group()
 
 
 if __name__ == "__main__":

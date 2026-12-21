@@ -24,5 +24,34 @@ class BackendTest(unittest.TestCase):
                 self.assertEqual(train.backend(), "gloo")
 
 
+class DeviceTest(unittest.TestCase):
+    def test_prefers_cuda(self):
+        with (
+            mock.patch.object(train.torch.cuda, "is_available", return_value=True),
+            mock.patch.object(
+                train.torch.backends.mps, "is_available", return_value=True
+            ),
+        ):
+            self.assertEqual(train.device(), "cuda")
+
+    def test_uses_mps_without_cuda(self):
+        with (
+            mock.patch.object(train.torch.cuda, "is_available", return_value=False),
+            mock.patch.object(
+                train.torch.backends.mps, "is_available", return_value=True
+            ),
+        ):
+            self.assertEqual(train.device(), "mps")
+
+    def test_falls_back_to_cpu(self):
+        with (
+            mock.patch.object(train.torch.cuda, "is_available", return_value=False),
+            mock.patch.object(
+                train.torch.backends.mps, "is_available", return_value=False
+            ),
+        ):
+            self.assertEqual(train.device(), "cpu")
+
+
 if __name__ == "__main__":
     unittest.main()
