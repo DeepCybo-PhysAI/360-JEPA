@@ -150,7 +150,7 @@ The MTPano variant starts from [MTPano-140k](https://huggingface.co/jdzhang0929/
 
 ## Installation
 
-Run from the repository root. The reference environment uses Linux, Python 3.10, PyTorch 2.7.1 and CUDA 12.8. Adaptation and evaluation use CUDA with BF16. The geometry checks run on CPU. Training uses NCCL and requires Linux; the evaluation instructions also assume a Linux toolchain (Detectron2, g++).
+Run from the repository root. The reference environment uses Linux, Python 3.10, PyTorch 2.7.1 and CUDA 12.8. Adaptation and evaluation use CUDA with BF16. The geometry checks run on CPU. Training uses NCCL on Linux and falls back to Gloo on native Windows (set `PANO_JEPA_BACKEND` to override; Gloo is slower for multi-GPU runs). The evaluation instructions below also assume a Linux toolchain (Detectron2, g++).
 
 The default PyPI PyTorch wheel is not the CUDA 12.8 build (and is CPU-only on Windows). Install the CUDA 12.8 wheels explicitly, then install the remaining requirements:
 

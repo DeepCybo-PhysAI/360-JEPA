@@ -42,12 +42,20 @@ def report(path, obj):
     tmp.replace(path)
 
 
+def backend():
+    """Return the distributed backend: NCCL when available, Gloo otherwise."""
+    override = os.environ.get("PANO_JEPA_BACKEND")
+    if override:
+        return override
+    return "nccl" if dist.is_nccl_available() else "gloo"
+
+
 def main():
     args = options()
     out = args.output
     rank = int(os.environ["LOCAL_RANK"])
     torch.cuda.set_device(rank)
-    dist.init_process_group("nccl")
+    dist.init_process_group(backend())
     cfg = yaml.safe_load(args.config.read_text())
     if cfg["objective"] not in ("patch_ce", "continuous_l1") or cfg[
         "target_frame"
