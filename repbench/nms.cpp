@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cmath>
-extern "C" int suppress(const float* b,const long* group,int n,float w,float threshold,int limit,long* keep) {
+#include <cstdint>
+extern "C" int suppress(const float* b,const int64_t* group,int n,float w,float threshold,int limit,int64_t* keep) {
     int count=0;
     for(int i=0;i<n && count<limit;i++){
         const float* a=b+4*i;

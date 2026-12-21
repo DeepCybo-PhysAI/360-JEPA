@@ -1,0 +1,2 @@
+# The training inventory is checked by SHA-256; never convert its bytes.
+datasets/85k.tsv -text

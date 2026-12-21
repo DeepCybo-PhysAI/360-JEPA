@@ -15,6 +15,14 @@ class GeometryTest(unittest.TestCase):
                 sampled, field.roll(-w // 4, -1), atol=5e-5, rtol=0
             )
 
+    def test_identity_warp_preserves_field(self):
+        identity = torch.eye(3).unsqueeze(0)
+        for h, w, atol in [(16, 32, 5e-5), (256, 512, 5e-4)]:
+            field = torch.rand(1, 1, h, w, generator=torch.Generator().manual_seed(0))
+            torch.testing.assert_close(
+                warp(field, directions(h, w), identity), field, atol=atol, rtol=0
+            )
+
     def test_quadrants(self):
         visible, hidden = masks(32, torch.Generator().manual_seed(420))
         ids = torch.cat((visible, hidden), 1).sort().values

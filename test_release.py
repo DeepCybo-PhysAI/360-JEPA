@@ -45,6 +45,25 @@ class PublicData(unittest.TestCase):
             with self.assertRaises(ValueError):
                 prepare["resolve"]((key, "0" * 64), root, manifest, True)
 
+    def test_manifest_layouts(self):
+        layouts = {
+            "structured3d/scene_00001/1/full/rgb_rawlight.png": (
+                "Structured3D/scene_00001/2D_rendering/1/panorama/full/rgb_rawlight.png"
+            ),
+            "Holo360D/Indoor_001/rgb/1.0.jpg": "Holo360D/Indoor_001/1.0.jpg",
+            "matterport3d/abc/123_rgb.png": "matterport3d/abc/123_rgb.png",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            manifest = root / "train.txt"
+            for key, layout in layouts.items():
+                original = root / layout
+                original.parent.mkdir(parents=True, exist_ok=True)
+                Image.new("RGB", (1024, 512)).save(original)
+                digest = hashlib.sha256(original.read_bytes()).hexdigest()
+                name = prepare["resolve"]((key, digest), root, manifest, True)
+                self.assertEqual(Path(name), Path(layout))
+
 
 if __name__ == "__main__":
     unittest.main()

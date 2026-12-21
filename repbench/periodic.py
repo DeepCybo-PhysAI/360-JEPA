@@ -65,25 +65,33 @@ def circular_nms(boxes, scores, groups, threshold, limit):
     b = boxes[order].detach().float().cpu().contiguous().numpy()
     g = groups[order].long().cpu().contiguous().numpy()
     keep = np.empty(len(b), dtype=np.int64)
-    func = _lib.suppress
+    func = _library().suppress
     count = func(
         b.ctypes.data, g.ctypes.data, len(b), W, threshold, limit, keep.ctypes.data
     )
     return order[torch.from_numpy(keep[:count]).to(order.device)]
 
 
-_lib = ctypes.CDLL(
-    str(Path(os.environ.get("PANO_NMS", Path(__file__).with_name("nms.so"))).resolve())
-)
-_lib.suppress.argtypes = [
-    ctypes.c_void_p,
-    ctypes.c_void_p,
-    ctypes.c_int,
-    ctypes.c_float,
-    ctypes.c_float,
-    ctypes.c_int,
-    ctypes.c_void_p,
-]
+_lib = None
+
+
+def _library():
+    """Load the compiled NMS helper on first use instead of at import time."""
+    global _lib
+    if _lib is None:
+        default = Path(__file__).with_name("nms.dll" if os.name == "nt" else "nms.so")
+        lib = ctypes.CDLL(str(Path(os.environ.get("PANO_NMS", default)).resolve()))
+        lib.suppress.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_float,
+            ctypes.c_float,
+            ctypes.c_int,
+            ctypes.c_void_p,
+        ]
+        _lib = lib
+    return _lib
 
 
 def with_globals(func, **updates):

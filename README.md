@@ -150,11 +150,14 @@ The MTPano variant starts from [MTPano-140k](https://huggingface.co/jdzhang0929/
 
 ## Installation
 
-Run from the repository root. The reference environment uses Linux, Python 3.10, PyTorch 2.7.1 and CUDA 12.8. Adaptation and evaluation use CUDA with BF16. The geometry checks run on CPU.
+Run from the repository root. The reference environment uses Linux, Python 3.10, PyTorch 2.7.1 and CUDA 12.8. Adaptation and evaluation use CUDA with BF16. The geometry checks run on CPU. Training uses NCCL and requires Linux; the evaluation instructions also assume a Linux toolchain (Detectron2, g++).
+
+The default PyPI PyTorch wheel is not the CUDA 12.8 build (and is CPU-only on Windows). Install the CUDA 12.8 wheels explicitly, then install the remaining requirements:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
+python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
 python -m pip install -r requirements.txt
 python -m unittest test_geometry test_release
 ```
@@ -174,7 +177,7 @@ Obtain the weights from the original providers under their terms. Configure the 
 
 ## Extract features
 
-Try an original backbone by omitting `--checkpoint`. For an adapted encoder, supply the matching YAML and the exported student weights.
+Try an original backbone by omitting `--checkpoint`. For an adapted encoder, supply the matching YAML and the exported student weights. The `--image` input must be a 2:1 equirectangular RGB panorama; the repository does not ship `data/example.jpg`, so use your own image at that path or pass another path.
 
 ```bash
 python extract.py --config configs/dino_c.yaml --image data/example.jpg --output outputs/original.pt

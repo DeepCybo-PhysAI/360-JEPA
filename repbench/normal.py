@@ -69,7 +69,6 @@ def normal(model, data, dest):
         for i in range(0, len(xe), 8):
             p, g, v = outputs(xe[i : i + 8], ye[i : i + 8])
             p = F.normalize(p, dim=1)
-            p = F.normalize((p + 1) * 127.5 * 2 / 255 - 1, dim=1)
             g = F.normalize(g, dim=1)
             angles = 2 * torch.atan2((p - g).norm(dim=1), (p + g).norm(dim=1))
             errors.append(angles[v].rad2deg().cpu())

@@ -20,9 +20,12 @@ class Rooms:
         )
         self.files = [l.split()[0] for l in lines if l.strip()]
         self.root = root
-        self.labels = [
-            re.search(r"camera_[^_]+_(.+?)_\d+_frame", f)[1] for f in self.files
-        ]
+        self.labels = []
+        for f in self.files:
+            match = re.search(r"camera_[^_]+_(.+?)_\d+_frame", f)
+            if match is None:
+                raise ValueError(f"Unexpected Stanford2D3D split entry: {f}")
+            self.labels.append(match[1])
 
     def __len__(self):
         return len(self.files)
@@ -51,6 +54,9 @@ def scene(model, root, dest):
         not p.startswith("area_5") for p in train.files
     )
     classes = sorted(set(train.labels))
+    unseen = sorted(set(test.labels) - set(classes))
+    if unseen:
+        raise ValueError(f"Test rooms missing from training labels: {unseen}")
     y, target = [
         torch.tensor([classes.index(c) for c in dataset.labels])
         for dataset in (train, test)
