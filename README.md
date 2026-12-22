@@ -150,7 +150,7 @@ The MTPano variant starts from [MTPano-140k](https://huggingface.co/jdzhang0929/
 
 ## Installation
 
-Run from the repository root. The reference environment uses Linux, Python 3.10, PyTorch 2.7.1 and CUDA 12.8. Adaptation and evaluation use CUDA with BF16. The geometry checks run on CPU. Training uses NCCL on Linux, falls back to Gloo on native Windows, and runs single-process on Apple Silicon MPS on macOS (set `PANO_JEPA_BACKEND` to override the backend; Gloo is slower for multi-GPU runs, and distributed MPS training is not supported by PyTorch). The evaluation instructions below also assume a Linux toolchain (Detectron2, g++).
+Run from the repository root. The reference environment uses Linux, Python 3.10, PyTorch 2.7.1 and CUDA 12.8. Adaptation and evaluation use CUDA with BF16. The geometry checks run on CPU. Training uses NCCL on Linux, falls back to Gloo on native Windows, and uses MPS on Apple Silicon macOS (set `PANO_JEPA_BACKEND` to override the backend; Gloo is slower for multi-GPU runs, and distributed MPS training is not supported by PyTorch). On macOS and native Windows run `python train.py` directly: the PyTorch 2.7.1 Windows wheel lacks libuv, so `torchrun` fails when starting its rendezvous, and `train.py` runs single-process there. The evaluation instructions below also assume a Linux toolchain (Detectron2, g++).
 
 The default PyPI PyTorch wheel is not the CUDA 12.8 build (and is CPU-only on Windows). Install the CUDA 12.8 wheels explicitly, then install the remaining requirements:
 
@@ -199,7 +199,7 @@ torchrun --standalone --nproc-per-node=4 train.py \
 
 For 360-JEPA-P, use `configs/dino_p.yaml` and `outputs/dino_p`. For custom data, provide a UTF-8 manifest with one 2:1 RGB panorama path per line, relative to the manifest. Use at least 32 images and exclude held-out scenes. The paper uses 2,656 updates and 84,992 image presentations.
 
-Use 1, 2, 4 or 8 GPUs on one node. On macOS (or any single device), run the same command with `python train.py ...` instead of `torchrun`: no process group is created and MPS is used when available. Each update covers eight microbatches of four images. The probability recipe updates its prototype center once per synchronized microbatch, so use four GPUs for the original DINOv3-P schedule. For a same-frame control, copy the YAML and set `target_frame: same`. The teacher then receives the student's rotation at the higher resolution.
+Use 1, 2, 4 or 8 GPUs on one node. On macOS, native Windows, or any single-device run, use `python train.py ...` instead of `torchrun`: no process group is created and MPS is used on Apple Silicon. Each update covers eight microbatches of four images. The probability recipe updates its prototype center once per synchronized microbatch, so use four GPUs for the original DINOv3-P schedule. For a same-frame control, copy the YAML and set `target_frame: same`. The teacher then receives the student's rotation at the higher resolution.
 
 The mask covers one 8 × 8 rectangle per quadrant. Each output ray u samples the teacher at R u. The hidden and visible losses use independent area normalizers over groups of eight panoramas. The default visible coefficient is 0.5.
 
