@@ -3,6 +3,9 @@ import copy
 import hashlib
 import json
 import os
+import socket
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -27,6 +30,12 @@ def options():
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--nproc-per-node",
+        type=int,
+        default=1,
+        help="Spawn this many local workers without torchrun (single node).",
+    )
     return parser.parse_args()
 
 
@@ -67,8 +76,49 @@ def peak_memory_mib(dev):
     return 0.0
 
 
+def launch(args):
+    """Spawn local workers without torchrun's TCPStore rendezvous.
+
+    torchrun cannot start on native Windows wheels built without libuv, while
+    the env:// rendezvous used by init_process_group defaults to USE_LIBUV=0.
+    """
+    count = args.nproc_per_node
+    if count not in (1, 2, 4, 8):
+        raise ValueError("Use 1, 2, 4 or 8 processes per node")
+    if device() == "mps":
+        raise ValueError("MPS training runs in a single process; omit --nproc-per-node.")
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    env = dict(
+        os.environ,
+        MASTER_ADDR="127.0.0.1",
+        MASTER_PORT=str(port),
+        WORLD_SIZE=str(count),
+        LOCAL_WORLD_SIZE=str(count),
+    )
+    script = str(Path(__file__).resolve())
+    procs = []
+    try:
+        for rank in range(count):
+            child = dict(env, RANK=str(rank), LOCAL_RANK=str(rank))
+            procs.append(
+                subprocess.Popen([sys.executable, script, *sys.argv[1:]], env=child)
+            )
+        codes = [proc.wait() for proc in procs]
+    except BaseException:
+        for proc in procs:
+            proc.terminate()
+        raise
+    if any(codes):
+        raise SystemExit(max(codes))
+
+
 def main():
     args = options()
+    if "LOCAL_RANK" not in os.environ and args.nproc_per_node > 1:
+        launch(args)
+        return
     out = args.output
     dev = device()
     launched = "LOCAL_RANK" in os.environ

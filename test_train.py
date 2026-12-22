@@ -1,8 +1,18 @@
 import os
+import sys
 import unittest
 from unittest import mock
 
 import train
+
+
+class OptionsTest(unittest.TestCase):
+    def test_nproc_default_and_override(self):
+        argv = ["train.py", "--config", "c", "--manifest", "m", "--output", "o"]
+        with mock.patch.object(sys, "argv", argv):
+            self.assertEqual(train.options().nproc_per_node, 1)
+        with mock.patch.object(sys, "argv", [*argv, "--nproc-per-node", "2"]):
+            self.assertEqual(train.options().nproc_per_node, 2)
 
 
 class BackendTest(unittest.TestCase):
