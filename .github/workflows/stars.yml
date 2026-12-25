@@ -1,0 +1,41 @@
+name: Refresh Star History
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Refresh stale chart
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin='https://api.star-history.com/svg?repos=DeepCybo-PhysAI/360-JEPA&type=Date'
+          fetch() {
+            curl --fail --silent --show-error --retry 2 --max-time 30 "$@"
+          }
+          fetch "https://github.com/$GITHUB_REPOSITORY" -o repo.html
+          key=$(printf '%s' "$origin" | xxd -p -c 256)
+          proxy=$(grep -Eo "https://camo.githubusercontent.com/[a-f0-9]+/$key" repo.html | sort -u)
+          [[ "$proxy" =~ ^https://camo\.githubusercontent\.com/[a-f0-9]+/$key$ ]]
+          fetch -L "$origin" -o latest.svg
+          fetch "$proxy" -o cached.svg
+          # Compare plotted data and tick labels, ignoring SVG metadata.
+          chart() {
+            grep -oE '<path [^>]*class="xkcd-chart-xyline"[^>]*>|>[^<>]+</text>' "$1"
+          }
+          grep -q 'xkcd-chart-xyline' latest.svg
+          if cmp -s <(chart latest.svg) <(chart cached.svg); then
+            echo "Chart is current."
+            exit 0
+          fi
+          fetch -X PURGE "$proxy"
+          fetch "$proxy" -o refreshed.svg
+          grep -q 'xkcd-chart-xyline' refreshed.svg
+          echo "Refreshed Star History."
