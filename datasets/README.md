@@ -19,7 +19,7 @@ The TSV paths also support a layout with SUN360 files grouped by the first three
 python datasets/prepare_85k.py --data-root data/raw --output data/train85k.txt
 ```
 
-The command checks the inventory and all source hashes before writing the manifest. Use `--skip-hash` for a paths-only check. Paths in the output are relative to the manifest. Keep all 85,000 rows in place. With seed 42 the training loader permutes them and uses the first 84,992 images in 2,656 updates.
+The command checks the inventory and all source hashes before writing the manifest. Use `--skip-hash` for a paths-only check. Paths are relative to the manifest when possible. On Windows, images on another drive or UNC share use absolute paths. Regenerate the manifest if those locations change. Keep all 85,000 rows in place. With seed 42 the training loader permutes them and uses the first 84,992 images in 2,656 updates.
 
 ## Stanford2D3D
 

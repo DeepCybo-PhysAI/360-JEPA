@@ -44,7 +44,13 @@ def resolve(item, root, output, verify):
             raise FileNotFoundError(f"Could not resolve {key} under {root}")
     if verify and hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         raise ValueError(f"Source checksum mismatch: {key}")
-    return os.path.relpath(path, output.parent)
+    try:
+        return os.path.relpath(path, output.parent)
+    except ValueError:
+        # Windows cannot express paths relative to a different drive or UNC share.
+        if os.name != "nt":
+            raise
+        return str(path.absolute())
 
 
 def main():
