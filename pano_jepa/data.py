@@ -36,7 +36,9 @@ class Panoramas(Dataset):
     def __init__(self, manifest):
         path = Path(manifest)
         self.paths = [
-            path.parent / s.strip() for s in path.read_text().splitlines() if s.strip()
+            path.parent / s.strip()
+            for s in path.read_text(encoding="utf-8").splitlines()
+            if s.strip()
         ]
 
     def __len__(self):
