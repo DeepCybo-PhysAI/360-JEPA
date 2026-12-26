@@ -45,6 +45,13 @@ class PublicData(unittest.TestCase):
             with self.assertRaises(ValueError):
                 prepare["resolve"]((key, "0" * 64), root, manifest, True)
 
+    def test_utf8_manifest(self):
+        with tempfile.TemporaryDirectory() as folder:
+            manifest = Path(folder) / "train.txt"
+            name = "全景/客厅.jpg"
+            manifest.write_text(name + "\n", encoding="utf-8")
+            self.assertEqual(Panoramas(manifest).paths, [manifest.parent / name])
+
 
 if __name__ == "__main__":
     unittest.main()
